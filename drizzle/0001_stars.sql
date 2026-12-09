@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS stars (
+  id TEXT PRIMARY KEY,
+  nickname TEXT NOT NULL,
+  score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 10),
+  placed INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS stars_layer ON stars (score DESC, placed ASC);

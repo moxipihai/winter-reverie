@@ -1,0 +1,1 @@
+{"name":"winter-reverie","private":true,"type":"module","scripts":{"dev":"node scripts/build.mjs && node scripts/dev.mjs","test":"node scripts/build.mjs && node --test scripts/verify.mjs"}}
