@@ -1,0 +1,54 @@
+#winter-letter-open{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:max(30px,calc(env(safe-area-inset-bottom) + 16px));min-height:46px;padding:0 22px;border:1px solid #e5c6869c;border-radius:40px;background:#0c172cec;color:#ffe4ac;font:600 15px system-ui;white-space:nowrap;box-shadow:0 0 28px #c9a85b25;cursor:pointer}
+body.scene-loading #winter-letter-open{z-index:121}
+body:has(#touch-tip) #winter-letter-open{bottom:max(60px,calc(env(safe-area-inset-bottom) + 48px))}
+#winter-letter{color-scheme:dark;box-sizing:border-box;width:min(620px,calc(100% - 22px));max-width:none;max-height:calc(100dvh - 22px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #b9a17588;border-radius:20px;color:#e8edf5;background:#0e1a2d;box-shadow:0 22px 100px #050711bb;font:16px/1.65 system-ui,sans-serif}
+#winter-letter::backdrop{background:#020913d4}
+#winter-letter *{box-sizing:border-box}
+#winter-letter .w-wrap{position:relative;padding:32px clamp(19px,6vw,46px);background:radial-gradient(ellipse at 48% 0%,#27545b72,transparent 62%),linear-gradient(150deg,#112336,#121a30 64%,#101829)}
+#winter-letter .w-wrap::after{position:absolute;inset:9px;border:1px solid #c8b48228;border-radius:13px;pointer-events:none;content:''}
+#winter-letter .w-x{position:absolute;z-index:1;right:14px;top:14px;width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;font-weight:400}
+#winter-letter h2{margin:4px 0 12px;font:600 clamp(26px,6vw,39px)/1.25 'Songti SC','Noto Serif SC','SimSun',Georgia,serif;color:#ffdfa2;letter-spacing:.04em}
+#winter-letter p{margin:0 0 15px}
+#winter-letter .w-eyebrow{margin:0;color:#c5ad7d;letter-spacing:.19em;font-size:13px;font-weight:600}
+#winter-letter .w-muted{color:#bacddd;font-size:14px}
+#winter-letter .w-error{color:#ffc5ae;font-size:14px;min-height:0}
+#winter-letter .w-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
+#winter-letter button{font:600 15px/1.3 system-ui;min-height:44px;border:1px solid #d5b87969;border-radius:9px;padding:9px 14px;color:#ffe5ad;background:#111c2e;cursor:pointer}
+#winter-letter button:hover,#winter-letter button[aria-pressed=true]{background:#2b4150;border-color:#edd298}
+#winter-letter button.w-gold{background:#eed49e;color:#192436;border-color:#eed49e}
+#winter-letter button.w-gold:hover{background:#ffe8b8}
+#winter-letter button:disabled{opacity:.55;cursor:wait}
+#winter-letter :focus-visible,#winter-letter-open:focus-visible{outline:2px solid #fff2bd;outline-offset:3px}
+#winter-letter .w-card{text-align:center}
+#winter-letter .w-postmark{display:block;width:108px;margin:0 auto 11px;color:#efd08b}
+#winter-letter .w-blessing{color:#ecede9;line-height:2.05}
+#winter-letter .w-signed{color:#d9c392;font-size:14px}
+#winter-letter .w-rule{height:1px;margin:22px auto 17px;max-width:310px;background:linear-gradient(90deg,transparent,#d9be7b80,transparent)}
+#winter-letter .w-progress{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:20px 0}
+#winter-letter .w-progress span{height:4px;border-radius:5px;background:#a6bacb3b}
+#winter-letter .w-progress span[data-lit]{background:#efd295;box-shadow:0 0 10px #e6c47470}
+#winter-letter .w-options{display:grid;gap:9px}
+#winter-letter .w-options button{text-align:left;min-height:54px;background:#21384c}
+#winter-letter .w-options b{color:#edcf8e;margin-right:12px}
+#winter-letter .w-quiz-label{padding-right:40px}
+#winter-letter .w-score{font:500 44px/1.1 Georgia,serif;color:#ffe0a3}
+#winter-letter .w-score small{font-size:18px;color:#c3ced8}
+#winter-letter label{display:block;color:#fff0ca;font-size:15px}
+#winter-letter input{width:100%;border:1px solid #8faeb48a;background:#0d1929;border-radius:8px;padding:10px;color:white;font:16px/1.4 system-ui;margin:4px 0 6px}
+#winter-letter details{margin-top:16px;border-top:1px solid #adbdca35;padding-top:9px}
+#winter-letter summary{cursor:pointer;color:#f2d79f;min-height:38px}
+#winter-letter .w-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,.73fr);gap:14px;align-items:center}
+#winter-letter .w-tree{position:relative;aspect-ratio:330/382;background:radial-gradient(ellipse at 50% 72%,#3a64644d,transparent 74%)}
+#winter-letter .w-tree>svg{width:100%;height:100%;display:block}
+#winter-letter .w-tree button{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;justify-content:center;padding:2px 8px;border-radius:40px;min-height:26px;background:#11283bf4;border-color:#d5b879b5;font-size:12px;white-space:nowrap}
+#winter-letter .w-tree button[aria-pressed=true]{background:#eed49e;color:#182235}
+#winter-letter .w-tree button:focus-visible{z-index:2}
+#winter-letter .w-tier{min-height:130px;border-left:1px solid #aabfca37;padding-left:12px;overflow-wrap:anywhere}
+#winter-letter .w-tier ul{padding-left:20px;margin:3px 0;color:#f1d9a4}
+@media(max-width:500px){#winter-letter .w-board{grid-template-columns:1fr;gap:1px}#winter-letter .w-tree{width:min(85%,295px);margin:auto}#winter-letter .w-tier{border-left:0;border-top:1px solid #9cbdca4a;padding:10px 0 0;min-height:0}#winter-letter .w-actions{margin-top:12px}#winter-letter .w-wrap{padding-top:28px;padding-bottom:24px}}
+#winter-letter .w-tree .w-person-star{z-index:1;padding:0;width:25px;height:25px;border-radius:50%;color:#1a283b;background:#f7dfaa;border:1px solid #ffe9ba;box-shadow:0 0 12px #f4cf7f78}
+#winter-letter .w-tree .w-person-star:hover{background:#fff0ca}
+#winter-letter .w-tier li[data-chosen]{color:white;text-decoration:underline;text-decoration-color:#e9c779;text-underline-offset:4px}
+#winter-letter .w-tier-nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+#winter-letter .w-tier-nav:empty{display:none}
+#winter-letter .w-tree .w-person-star{width:clamp(16px,6vw,24px);height:clamp(16px,6vw,24px);min-height:0;font-size:11px}
