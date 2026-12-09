@@ -1,6 +1,6 @@
 # Winter Reverie · 星河里的圣诞梦
 
-[打开网页版](https://winter-reverie-tree.supportivehymn1.chatgpt.site) 看 3D 圣诞树、拆贺卡、看好友成绩树。十道关于我的二选一题目待补，暂不开放答题。开放后，访客可以只看自己的结果，也可以用昵称主动挂星；答对越多，星星越高。
+[打开网页版](https://winter-reverie-tree.supportivehymn1.chatgpt.site) 看 3D 圣诞树、拆贺卡、看好友成绩树。十道关于我的二选一题目待补，暂不开放答题。开放后，确认参加即可看到原创驯鹿雪橇送题动画（可跳过）。答完会先看到自己的星星位置，访客可以只看自己的结果，也可以用昵称主动挂星；答对越多，星星越高。
 
 ## 本地预览
 
