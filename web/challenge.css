@@ -52,3 +52,11 @@ body:has(#touch-tip) #winter-letter-open{bottom:max(60px,calc(env(safe-area-inse
 #winter-letter .w-tier-nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 #winter-letter .w-tier-nav:empty{display:none}
 #winter-letter .w-tree .w-person-star{width:clamp(16px,6vw,24px);height:clamp(16px,6vw,24px);min-height:0;font-size:11px}
+#winter-letter .w-mail{text-align:center}
+#winter-letter .w-delivery-art{display:block;width:100%;border-radius:12px;margin:1px auto 17px;background:radial-gradient(ellipse at 74% 26%,#45566c,#202d49 42%,#101c2f 80%);border:1px solid #c2af7838}
+#winter-letter .w-flight{animation:w-sleigh-arrive 2.4s cubic-bezier(.19,.58,.32,1) both}
+@keyframes w-sleigh-arrive{0%{opacity:0;transform:translate(-75%,13%)}20%{opacity:1}73%{transform:translate(0,-3%)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){#winter-letter .w-flight{animation:none}}
+#winter-letter .w-result-scene{display:grid;grid-template-columns:minmax(100px,.9fr) minmax(115px,1fr);gap:12px;align-items:center;margin:0 0 12px}
+#winter-letter .w-result-scene .w-result-tree{width:min(100%,185px);margin:0 auto}
+#winter-letter .w-result-pin{position:absolute;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:31px;height:31px;border-radius:50%;color:#172325;background:#ffe4a8;box-shadow:0 0 19px #fbe5a99e;font-size:19px}

@@ -4,12 +4,26 @@
   const dlg=document.getElementById('winter-letter'), body=document.getElementById('winter-letter-content'), opener=document.getElementById('winter-letter-open');
   const stamp='<svg class="w-postmark" viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="48" r="39" fill="#17374a" stroke="currentColor" stroke-opacity=".55"/><circle cx="60" cy="48" r="34" fill="none" stroke="currentColor" stroke-opacity=".42" stroke-dasharray="1 4"/><path fill="#31675c" d="m60 23-14 19h6L39 57h11L33 73h54L70 57h11L68 42h6Z"/><path stroke="currentColor" stroke-width="1.2" fill="none" d="M49 47q10 7 21 6M42 62q15 11 33 5"/><path fill="currentColor" d="m60 13 2 5 6 1-5 3 1 6-4-3-4 3 1-6-5-3 6-1Z"/><g fill="#fce7b2"><circle cx="41" cy="38" r="1.4"/><circle cx="79" cy="37" r="1.2"/><circle cx="32" cy="54" r="1"/><circle cx="88" cy="51" r="1.5"/></g></svg>';
   const tree='<svg viewBox="0 0 330 382" aria-hidden="true"><defs><linearGradient id="w-fir" x2=".74" y2="1"><stop stop-color="#3b7664"/><stop offset="1" stop-color="#1b3949"/></linearGradient><pattern id="w-snow" width="49" height="61" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="1" fill="#d9e7f4"/><circle cx="34" cy="41" r="1.6" fill="#f7daa0"/><circle cx="17" cy="54" r=".7" fill="#d9e7f4"/></pattern></defs><rect width="330" height="382" fill="url(#w-snow)" opacity=".42"/><ellipse cx="165" cy="355" rx="141" ry="10" fill="#8fb8c8" opacity=".19"/><rect x="153" y="311" width="24" height="39" rx="5" fill="#8b644d"/><path fill="url(#w-fir)" stroke="#749e8c" stroke-opacity=".6" d="M165 40 99 136l25-3-57 70 34-6-59 63 45-9-70 77c30 14 69 12 99 1 28 13 68 13 98 0 34 11 68 13 99-1l-70-77 45 9-59-63 34 6-57-70 25 3Z"/><path fill="none" stroke="#e8c882" stroke-opacity=".86" stroke-width="1.5" d="M138 102q29 31 58 17m-89 42q68 40 115 10M79 221q77 48 171 16M52 286q108 48 226 12"/><path fill="#ffe0a0" d="m165 13 4 12 13 1-10 8 3 12-10-7-10 7 3-12-10-8 13-1Z"/></svg>';
-  const layout=s=>{body.innerHTML=s;dlg.scrollTop=0;body.querySelector('h2')?.focus({preventScroll:true})};
+
+  const sleigh='<svg class="w-delivery-art" viewBox="0 0 570 196" role="img" aria-label="圣诞老人乘着雪橇，三只驯鹿从雪夜飞过">'+
+  '<defs><radialGradient id="w-moon"><stop stop-color="#fff3bf"/><stop offset="1" stop-color="#dab77d"/></radialGradient>'+
+  '<g id="w-deer" fill="#ac8760" stroke="#e0b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 47q-4-6-5-8l9 2q12-11 32-9l13-14 6 1 2 4 8 3-4 7-10 1-7 12-20 5Z"/><path d="m17 47 4 9-12 11m18-18 4 9-7 7m21-19 12 7 14-3m-24-6 12 3 10-3M58 21l-3-9 2-9m-1 11-7-4m8 6 7-6 2-8m-3 9h6" fill="none"/><circle cx="64" cy="26" r="1.15" fill="#151d26" stroke="none"/><path d="m56 32 5 4" stroke="#f0cf91" stroke-width="3"/></g></defs>'+
+  '<circle cx="419" cy="55" r="32" fill="#e4be7e" opacity=".13"/><circle cx="419" cy="55" r="23" fill="url(#w-moon)" opacity=".9"/>'+
+  '<g fill="#e7d4a5"><circle cx="57" cy="30" r="1.4"/><circle cx="87" cy="55" r="2.2"/><circle cx="140" cy="23" r="1"/><circle cx="195" cy="71" r="1.4"/><circle cx="238" cy="22" r="1.7"/><circle cx="325" cy="40" r="1.3"/><circle cx="514" cy="35" r="1.2"/><circle cx="497" cy="75" r="2"/><circle cx="543" cy="65" r="1"/><path d="m278 67 2 5 5 2-5 2-2 5-2-5-5-2 5-2zM466 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>'+
+  '<path d="M0 175q103-68 185-4 36 16 94-13 133-62 291 4v34H0Z" fill="#294956" opacity=".7"/><path d="M0 183q118-22 225 2 130 24 345-13v24H0Z" fill="#779a9f" opacity=".32"/>'+
+  '<g class="w-flight"><g transform="translate(86 70)"><path d="M112 59Q194 42 243 35l121-18" fill="none" stroke="#dec38b" stroke-width="1.2" stroke-dasharray="3 3"/>'+
+  '<g transform="translate(164 13) rotate(-11)"><use href="#w-deer"/></g><g transform="translate(242 0) rotate(-11)"><use href="#w-deer"/></g><g transform="translate(317 -12) rotate(-11)"><use href="#w-deer"/></g>'+
+  '<path d="M27 70 39 92h60q14 0 31-26l-28 5-10-16-36 10Z" fill="#a9514c" stroke="#edc888" stroke-width="2"/><path d="M18 98h87q19 0 26-13M44 91l-4 7m51-7 6 7" fill="none" stroke="#edc888" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M30 70q-10-19 1-22l7-12 7 11q11 4 12 23Z" fill="#557362" stroke="#acba8e" stroke-width="1.5"/><path d="M60 62q3-12 12-15l15 1q10 4 14 16l-7 6H63Z" fill="#b95b52"/><path d="m88 56 13 1 8-9" fill="none" stroke="#b95b52" stroke-width="8" stroke-linecap="round"/><circle cx="109" cy="48" r="3" fill="#f6e4b8"/>'+
+  '<circle cx="83" cy="42" r="9" fill="#d8a887"/><path d="M75 43q7 7 17 0l-4 11-8-1Z" fill="#f1e4ca"/><path d="m73 38 8-13 13 2-5 12Z" fill="#bc5751"/><path d="m74 38 16 1" stroke="#f8eaca" stroke-width="3" stroke-linecap="round"/><circle cx="94" cy="27" r="2.6" fill="#fff0ca"/>'+
+  '<path d="m113 80 4-3m-106 5 5-2m-23-15 13-2m-16 37 18-2" fill="none" stroke="#e5c882" stroke-width="1.3" stroke-linecap="round"/></g></g></svg>';
+
+  const layout=s=>{viewEpoch++;clearTimeout(deliveryTimer);body.innerHTML=s;dlg.scrollTop=0;body.querySelector('h2')?.focus({preventScroll:true})};
   const escape=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const title=s=>'<h2 id="w-title" tabindex="-1">'+s+'</h2>';
   const button=(key,label,gold=false)=>'<button type="button" data-do="'+key+'"'+(gold?' class="w-gold"':'')+'>'+label+'</button>';
   const actions=(...b)=>'<div class="w-actions">'+b.join('')+'</div>';
-  let qs=[], choices=[], result=null, saved=null, busy=false;
+  let qs=[], choices=[], result=null, saved=null, busy=false, deliveryTimer=0, viewEpoch=0;
   let id;
   try { id=localStorage.getItem('winter-star-ticket'); } catch {}
   if(!/^[a-f0-9]{32}$/.test(id||'')){
@@ -32,7 +46,17 @@
   function card(){
     layout('<article class="w-card">'+stamp+'<p class="w-eyebrow">WINTER REVERIE · 雪夜来信</p>'+title('送你一小片冬夜')+
       '<p class="w-blessing">圣诞快乐！谢谢你来看看我做的这棵树。<br>愿你这个冬天，冷了有人提醒你添衣，<br>累了能睡个好觉，也总有些小事让你开心。</p><p class="w-signed">送你这棵树的人</p><div class="w-rule"></div><p class="w-muted">'+(ready?'想玩的话，留下来答 10 道关于我的题。答对得越多，星星挂得越高。不玩也可以，祝福已经送到了。':'「你有多了解我」挑战还没开放。可以先收下这张贺卡，看看圣诞树。')+'</p>'+
-      actions(ready?button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true):'',button('board','看好友成绩树'),button('close','回去看圣诞树'))+err+'</article>');
+      actions(ready?button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true):'<button type="button" disabled>挑战未开放</button>',button('board','看好友成绩树'),button('close','回去看圣诞树'))+err+'</article>');
+  }
+  function confirmChallenge(){
+    layout('<p class="w-eyebrow w-quiz-label">圣诞邮局 · 特快来信</p>'+title('你有多了解我？')+
+      '<p>一共 10 道二选一。每答对一题，星星就升高一层。答完才决定要不要公开昵称和成绩。</p>'+
+      actions(button('sleigh','确认答题',true),button('card','先不挑战'))+err);
+  }
+  function delivery(){
+    layout('<div class="w-mail">'+sleigh+'<p class="w-eyebrow">雪橇邮差</p>'+title('题目正在送来')+
+      '<p class="w-muted">圣诞老人正穿过雪夜，替我送来这封挑战信。</p>'+actions(button('skip','直接答题'))+'</div>');
+    deliveryTimer=setTimeout(()=>{if(dlg.open)question()},matchMedia('(prefers-reduced-motion: reduce)').matches?550:2450);
   }
   function question(){
     const n=choices.length;
@@ -51,7 +75,7 @@
   function showResult(){
     const review=result.review.map((r,i)=>'<li><strong>'+escape(qs[i].prompt)+'</strong><br>正确答案：'+escape(qs[i].options[r.correct])+'。'+escape(r.note)+'</li>').join('');
     layout('<p class="w-eyebrow">挑战成绩</p>'+title('你的这颗星')+
-      '<p class="w-score">'+result.score+' <small>/ 10 题答对</small></p>'+
+      '<div class="w-result-scene"><div class="w-tree w-result-tree">'+tree+'<span class="w-result-pin" style="top:'+(86-result.score*7)+'%" aria-hidden="true">✦</span></div><div><p class="w-score">'+result.score+' <small>/ 10 题答对</small></p><p class="w-muted">你这颗星在 '+result.score+' 分层'+(saved?'。':'，目前只有你能看到。')+'</p></div></div>'+
       (saved?'<p class="w-muted">已挂在好友成绩树的 '+saved.score+' 分层。</p>':
       '<form id="w-pin"><label for="w-name">你的昵称</label><input id="w-name" name="nickname" required maxlength="18" placeholder="例如：雪夜来客" aria-describedby="w-consent"><p class="w-muted" id="w-consent">点击挂星后，昵称和最高分会对所有访客可见。请勿填写真实姓名或联系方式。</p><button class="w-gold" type="submit">把星星挂上树</button></form>')+
       actions(button('board',saved?'去看我的星星':'只看成绩树'),button('start','再玩一次'),button('card','返回贺卡'))+err+'<details><summary>查看十题答案</summary><ol>'+review+'</ol></details>');
@@ -119,7 +143,15 @@
     if(act==='card')card();
     if(act==='resume')question();
     if(act==='back'){choices.pop();question()}
-    if(act==='start')run(async()=>{qs=(await api('questions')).questions;choices=[];result=null;saved=null;question()});
+    if(act==='start'&&ready)confirmChallenge();
+    if(act==='sleigh'&&ready)run(async()=>{
+      const epoch=viewEpoch;
+      const data=await api('questions');
+      if(!data.ready||data.questions.length!==10)throw Error('题目还没有开放。');
+      if(!dlg.open||viewEpoch!==epoch)return;
+      qs=data.questions;choices=[];result=null;saved=null;delivery();
+    });
+    if(act==='skip')question();
     if(act==='answer'){choices.push(Number(b.dataset.choice));question()}
     if(act==='grade')run(async()=>{result=await api('grade',{choices});showResult()});
     if(act==='result')showResult();
@@ -128,6 +160,6 @@
   opener.onclick=()=>{card();dlg.showModal();body.querySelector('h2').focus()};
   dlg.querySelector('.w-x').onclick=()=>dlg.close();
   dlg.addEventListener('cancel',e=>e.stopPropagation());
-  dlg.addEventListener('close',()=>opener.focus());
+  dlg.addEventListener('close',()=>{clearTimeout(deliveryTimer);viewEpoch++;opener.focus()});
 })();
 
