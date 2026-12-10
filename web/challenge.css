@@ -88,14 +88,14 @@ body.winter-courier-active #touch-tip{visibility:hidden}
 @keyframes w-flight-away{0%{transform:translate(0,0);opacity:1}100%{transform:translate(80vw,-20vh);opacity:0}}
 @keyframes w-undock{from{opacity:1}to{opacity:0}}
 @keyframes w-envelope-open{0%{transform:scale(1);opacity:1}100%{transform:scale(1.57) translateY(-7%);opacity:0}}
-body.winter-scene-failed #winter-letter [data-do=close]{display:none}
 
 #winter-letter:has(.w-card){width:min(600px,calc(100% - 28px));border:0;border-radius:7px;background:#0d1927}
 #winter-letter:has(.w-card)::backdrop{background:#030914a8}
 #winter-letter:has(.w-card) .w-wrap{padding:0;background:none}
 #winter-letter:has(.w-card) .w-wrap::after{display:none}
 #winter-letter:has(.w-card) .w-x{top:8px;right:8px;background:#14283c;border-color:#bd9c6977}
-#winter-letter .w-card{border:1px solid #c8a86d;border-radius:7px 7px 0 0;overflow:hidden}
+#winter-letter .w-card{border:1px solid #c8a86d;border-radius:7px;overflow:hidden}
+#winter-letter .w-card:has(+.w-card-foot){border-radius:7px 7px 0 0}
 #winter-letter .w-card-cover{position:relative;display:grid;justify-items:center;gap:1px;padding:clamp(16px,4vw,26px) 36px 20px;
   background:radial-gradient(ellipse at 50% 115%,#4c677b 0%,transparent 67%),radial-gradient(circle at 10% 28%,#fff0c0 0 1px,transparent 1.7px) 0 0/48px 34px,
   linear-gradient(153deg,#193146,#081524);border-bottom:2px solid #ad8a56;isolation:isolate}

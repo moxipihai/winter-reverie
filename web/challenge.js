@@ -46,9 +46,9 @@
     layout('<article class="w-card"><div class="w-card-cover"><span class="w-card-star" aria-hidden="true">✦</span><span class="w-card-script" lang="en">Merry Christmas</span>'+
       '<p class="w-eyebrow">星河圣诞 · 雪夜来信</p></div><div class="w-card-paper">'+title('送你一小片冬夜')+
       '<p class="w-blessing">圣诞快乐！谢谢你来看看我做的这棵树。</p><p class="w-blessing">愿你这个冬天，冷了有人提醒你添衣，累了能睡个好觉，也总有些小事让你开心。</p>'+
-      '<p class="w-signed">送你这棵树的人</p></div></article><div class="w-card-foot">'+
-      (ready?'<p class="w-muted">答 10 道关于我的题，看看你的星星能挂多高。不玩也可以，祝福已经送到了。</p>':'')+
-      actions(button('close','回去看圣诞树',!ready),ready?button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true):'',button('board','看好友成绩树'))+err+'</div>');
+      '<p class="w-signed">送你这棵树的人</p></div></article>'+
+      (ready?'<div class="w-card-foot"><p class="w-muted">答 10 道关于我的题，看看你的星星能挂多高。不玩也可以，祝福已经送到了。</p>'+
+      actions(button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true))+err+'</div>':''));
   }
   function confirmChallenge(){
     layout('<p class="w-eyebrow w-quiz-label">圣诞邮局 · 特快来信</p>'+title('你有多了解我？')+
@@ -141,7 +141,6 @@
   body.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');if(!b||busy)return;
     const act=b.dataset.do;
-    if(act==='close')dlg.close();
     if(act==='card')card();
     if(act==='resume')question();
     if(act==='back'){choices.pop();question()}
