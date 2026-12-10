@@ -2,7 +2,10 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function graded(choices){
   if(!Array.isArray(choices)||choices.length!==10||choices.some(x=>x!==0&&x!==1))return null;
-  const review=QUIZ.map((row,i)=>({correct:row[3],right:choices[i]===row[3],note:row[4]}));
+  const review=QUIZ.map(([, , , correct,note],i)=>{
+    const right=Array.isArray(correct)?correct.includes(choices[i]):correct===choices[i];
+    return {correct,right,note};
+  });
   return {score:review.filter(x=>x.right).length,review};
 }
 async function readSmall(r){
@@ -20,7 +23,11 @@ async function readSmall(r){
 }
 const quizReady=QUIZ.length===10;
 const publicQuestions=QUIZ.map(([prompt,a,b])=>({prompt,options:[a,b]}));
-let mp3;
+const musicTracks=new Map([
+  ['/winter-bells.mp3',MP3],
+  ['/'+encodeURIComponent('圣诞星.mp3'),CHRISTMAS_STAR_MP3]
+]);
+const decodedMusic=new Map();
 async function api(r,env,path){
   if(r.method==='GET'&&path==='questions')return reply({ready:quizReady,questions:publicQuestions});
   if(r.method==='GET'&&path==='board'){
@@ -65,8 +72,12 @@ export default {async fetch(r,env){
     if(path.startsWith('/api/winter/'))return await api(r,env,path.slice('/api/winter/'.length));
     if(r.method!=='GET'&&r.method!=='HEAD')return new Response(null,{status:405});
     if(path==='/'||path==='/index.html')return new Response(r.method==='HEAD'?null:HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
-    if(path==='/winter-bells.mp3'){
-      mp3??=Uint8Array.from(atob(MP3),b=>b.charCodeAt(0));
+    if(musicTracks.has(path)){
+      let mp3=decodedMusic.get(path);
+      if(!mp3){
+        mp3=Uint8Array.from(atob(musicTracks.get(path)),b=>b.charCodeAt(0));
+        decodedMusic.set(path,mp3);
+      }
       const headers={'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=86400','Accept-Ranges':'bytes'};
       const range=r.headers.get('range');
       if(range && r.method==='GET'){

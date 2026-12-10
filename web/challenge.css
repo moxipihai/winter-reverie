@@ -21,13 +21,36 @@
 #winter-letter .w-blessing{color:#ecede9;line-height:2.05}
 #winter-letter .w-signed{color:#d9c392;font-size:14px}
 #winter-letter .w-rule{height:1px;margin:22px auto 17px;max-width:310px;background:linear-gradient(90deg,transparent,#d9be7b80,transparent)}
-#winter-letter .w-progress{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:20px 0}
-#winter-letter .w-progress span{height:4px;border-radius:5px;background:#a6bacb3b}
-#winter-letter .w-progress span[data-lit]{background:#efd295;box-shadow:0 0 10px #e6c47470}
-#winter-letter .w-options{display:grid;gap:9px}
-#winter-letter .w-options button{text-align:left;min-height:54px;background:#21384c}
-#winter-letter .w-options b{color:#edcf8e;margin-right:12px}
-#winter-letter .w-quiz-label{padding-right:40px}
+#top-right-controls #winter-quiz-open{flex:0 0 auto;color:#ffe5b0;white-space:nowrap;border-color:#d5b77c80}
+#winter-letter:has(.w-quiz) .w-wrap{
+  background:
+    radial-gradient(circle at 24% 26%,#fff1c15e 0 1px,transparent 1.8px) 0 0/61px 49px,
+    radial-gradient(circle at 72% 68%,#c3e6ff38 0 1px,transparent 1.8px) 0 0/83px 67px,
+    radial-gradient(ellipse at 50% 0%,#214957,transparent 64%),
+    linear-gradient(150deg,#172b42,#101b2e 65%,#111c2c);
+}
+#winter-letter .w-quiz-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-right:36px}
+#winter-letter .w-quiz-heading p{margin:0}
+#winter-letter .w-quiz-count{color:#d7e6ef;font-size:.875rem;font-variant-numeric:tabular-nums}
+#winter-letter .w-progress{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 20px;padding:7px 6px;border:1px solid #e8c78a29;border-radius:10px;background:#0c182bc2;text-align:center}
+#winter-letter .w-progress span{color:#8091a6;font-size:clamp(13px,3vw,17px);line-height:1.2}
+#winter-letter .w-progress span[data-lit]{color:#eacb8e}
+#winter-letter .w-progress span[data-current]{color:#fff1bd;text-shadow:0 0 12px #ffcf7d}
+#winter-letter .w-quiz h2{margin:0 0 20px;color:#ffedc6;letter-spacing:.015em;overflow-wrap:anywhere}
+#winter-letter .w-options{display:grid;gap:11px}
+#winter-letter .w-options button{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:13px;
+  min-height:60px;padding:11px 14px;text-align:left;font-size:1rem;
+  background:linear-gradient(140deg,#fff6df,#ecdbb9);color:#3f3025;border-color:#dcc087;
+  box-shadow:0 3px 12px #060f1d4d;
+}
+#winter-letter .w-options button:hover{background:#fff6e1;border-color:#fff2c6}
+#winter-letter .w-options button:active{background:#e7c990}
+#winter-letter .w-options b{display:grid;place-items:center;width:29px;height:29px;border:1px solid #af8e58;border-radius:50%;color:#654b2e;font:600 .9rem/1 Georgia,serif}
+#winter-letter .w-options span{overflow-wrap:anywhere}
+#winter-letter .w-quiz .w-actions{justify-content:flex-start;margin-top:16px}
+#winter-letter .w-quiz-loading:has(.w-error:empty) .w-actions{display:none}
+#winter-letter .w-quiz-loading>.w-eyebrow{margin-bottom:9px;padding-right:38px}
 #winter-letter .w-score{font:500 44px/1.1 Georgia,serif;color:#ffe0a3}
 #winter-letter .w-score small{font-size:18px;color:#c3ced8}
 #winter-letter label{display:block;color:#fff0ca;font-size:15px}
@@ -49,14 +72,42 @@
 #winter-letter .w-tier-nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 #winter-letter .w-tier-nav:empty{display:none}
 #winter-letter .w-tree .w-person-star{width:clamp(16px,6vw,24px);height:clamp(16px,6vw,24px);min-height:0;font-size:11px}
-#winter-letter .w-mail{text-align:center}
-#winter-letter .w-delivery-art{display:block;width:100%;border-radius:12px;margin:1px auto 17px;background:radial-gradient(ellipse at 74% 26%,#45566c,#202d49 42%,#101c2f 80%);border:1px solid #c2af7838}
-#winter-letter .w-flight{animation:w-sleigh-arrive 2.4s cubic-bezier(.19,.58,.32,1) both}
-@keyframes w-sleigh-arrive{0%{opacity:0;transform:translate(-75%,13%)}20%{opacity:1}73%{transform:translate(0,-3%)}100%{transform:translate(0,0)}}
-@media(prefers-reduced-motion:reduce){#winter-letter .w-flight{animation:none}}
-#winter-letter .w-result-scene{display:grid;grid-template-columns:minmax(100px,.9fr) minmax(115px,1fr);gap:12px;align-items:center;margin:0 0 12px}
-#winter-letter .w-result-scene .w-result-tree{width:min(100%,185px);margin:0 auto}
-#winter-letter .w-result-pin{position:absolute;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:31px;height:31px;border-radius:50%;color:#172325;background:#ffe4a8;box-shadow:0 0 19px #fbe5a99e;font-size:19px}
+#winter-letter:has(.w-result-tree)::backdrop{background:#071120}
+#winter-letter .w-result-scene{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(115px,1fr);
+  gap:clamp(12px,3vw,24px);
+  align-items:center;
+  margin:16px 0;
+  padding:10px clamp(10px,3vw,24px);
+  border:1px solid #d5b87944;
+  border-radius:14px;
+  background:radial-gradient(ellipse at 34% 60%,#244d57,#111f33 76%);
+}
+#winter-letter .w-result-tree{width:min(100%,300px);margin:auto}
+#winter-letter .w-result-layer{position:absolute;left:50%;right:2%;display:flex;justify-content:flex-end;align-items:center;transform:translateY(-50%)}
+#winter-letter .w-result-layer::before{content:'';position:absolute;inset-inline:0;border-top:1px dashed #efd08b9e}
+#winter-letter .w-result-pin{
+  position:absolute;
+  left:0;
+  transform:translateX(-50%);
+  display:grid;
+  place-items:center;
+  width:clamp(28px,8vw,39px);
+  aspect-ratio:1;
+  border:1px solid #fff1bd;
+  border-radius:50%;
+  color:#543817;
+  background:#ffe4a8;
+  box-shadow:0 0 0 5px #f8d68e42,0 0 28px #ffe4a8c7;
+  font-size:clamp(17px,5vw,25px);
+}
+#winter-letter .w-result-score-tag{z-index:1;padding:3px 8px;border:1px solid #d5b87980;border-radius:999px;background:#142639;color:#ffdfa2;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:500px){
+  #winter-letter .w-result-scene{grid-template-columns:1fr;gap:4px;text-align:center}
+  #winter-letter .w-result-scene .w-result-tree{width:min(84%,220px)}
+  #winter-letter .w-result-scene figcaption p{margin-bottom:4px}
+}
 
 /* The front of the convoy is the sleigh. The letter follows, visibly tied to its runner. */
 #winter-courier{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:119}
@@ -95,7 +146,6 @@ body.winter-courier-active #touch-tip{visibility:hidden}
 #winter-letter:has(.w-card) .w-wrap::after{display:none}
 #winter-letter:has(.w-card) .w-x{top:8px;right:8px;background:#14283c;border-color:#bd9c6977}
 #winter-letter .w-card{border:1px solid #c8a86d;border-radius:7px;overflow:hidden}
-#winter-letter .w-card:has(+.w-card-foot){border-radius:7px 7px 0 0}
 #winter-letter .w-card-cover{position:relative;display:grid;justify-items:center;gap:1px;padding:clamp(16px,4vw,26px) 36px 20px;
   background:radial-gradient(ellipse at 50% 115%,#4c677b 0%,transparent 67%),radial-gradient(circle at 10% 28%,#fff0c0 0 1px,transparent 1.7px) 0 0/48px 34px,
   linear-gradient(153deg,#193146,#081524);border-bottom:2px solid #ad8a56;isolation:isolate}
@@ -108,12 +158,14 @@ body.winter-courier-active #touch-tip{visibility:hidden}
 #winter-letter .w-card-paper h2{color:#473125;font-size:clamp(26px,7vw,37px);margin:0 0 14px}
 #winter-letter .w-card-paper .w-blessing{color:#3d332a;max-width:23em;margin:0 auto 8px;line-height:1.7}
 #winter-letter .w-card-paper .w-signed{color:#725740;margin:14px 0 0}
-#winter-letter .w-card-foot{padding:12px 12px 14px;text-align:center;border:1px solid #a98c5a66;border-top:0;border-radius:0 0 7px 7px}
-#winter-letter .w-card-foot .w-actions{margin:0}
-#winter-letter .w-card-foot .w-error:empty{display:none}
 @media(prefers-reduced-motion:reduce){#winter-courier{display:none}}
 
 @media(prefers-reduced-motion:no-preference){
   #winter-letter[open]:has(.w-card){animation:w-card-unfold .42s cubic-bezier(.18,.6,.3,1) both}
+  #winter-letter[open] .w-card-script{animation:w-card-write 2.8s cubic-bezier(.38,.06,.48,1) .28s both}
 }
 @keyframes w-card-unfold{from{opacity:0;transform:translateY(1.7vh) scale(.67)}to{opacity:1;transform:none}}
+@keyframes w-card-write{
+  from{clip-path:inset(-.25em calc(100% + .3em) -.45em -.3em)}
+  to{clip-path:inset(-.25em -.3em -.45em -.3em)}
+}

@@ -758,6 +758,7 @@
       <svg viewBox="0 0 180 190" aria-hidden="true"><path fill="#194c42" d="M90 25 39 92h26L27 135h30l-41 38h148l-41-38h30l-38-43h26Z"/><path fill="#ffe2a1" d="m90 7 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z"/><path fill="none" stroke="#dfaf65" stroke-width="3" stroke-linecap="round" d="M65 76q38 8 58 23M50 112q37 17 85 18M38 146q45 17 106 13"/><g fill="#f9d88b"><circle cx="75" cy="84" r="3"/><circle cx="103" cy="93" r="3"/><circle cx="59" cy="116" r="3"/><circle cx="106" cy="126" r="3"/><circle cx="79" cy="151" r="3"/><circle cx="129" cy="155" r="3"/></g></svg>
       <strong>悠悠鹿鸣&nbsp;&nbsp;顺遂平安</strong><span id="share-loading-text">正在点亮圣诞树…</span>
     </div>
+    <button id="opening-music" type="button" aria-pressed="false" disabled onclick="toggleMusicPlay()">播放音乐</button>
     <button id="opening-skip" type="button" hidden>跳过开场</button>
     <p id="touch-tip">轻触切换星河 · 拖动旋转</p>
     <script>
@@ -5346,9 +5347,16 @@ void main() {
 
 
               function startMusic(){
-                if(!bgmAudio.getAttribute('src'))bgmAudio.src='./winter-bells.mp3';
+                if(!bgmAudio.getAttribute('src'))bgmAudio.src='./圣诞星.mp3';
                 return bgmAudio.play().then(()=>{isMusicPlaying=true;updatePlayBtnUI(true);setMusicStatus('正在播放背景音乐。');return true;})
-                  .catch(()=>{isMusicPlaying=false;updatePlayBtnUI(false);setMusicStatus('暂时无法播放，可以再试一次。','error');return false;});
+                  .catch(error=>{
+                    if(error.name==='AbortError')return false;
+                    isMusicPlaying=false;
+                    updatePlayBtnUI(false);
+                    const blocked=error.name==='NotAllowedError';
+                    setMusicStatus(blocked?'点一下页面即可开始播放。':'暂时无法播放，可以再试一次。',blocked?'':'error');
+                    return false;
+                  });
               }
               window.loadMusicFromUrl=async()=>{
                 const input=document.getElementById('music-url');let url;
@@ -5360,12 +5368,25 @@ void main() {
               window.updateVolume=v=>{bgmAudio.volume=v/100;};
               function updatePlayBtnUI(p){
                 document.getElementById('play-btn').innerText=p?'⏸':'⏯';
-                const button=document.getElementById('share-music');
-                button.textContent=p?'暂停音乐':'播放音乐';button.setAttribute('aria-pressed',String(p));
+                for(const id of ['share-music','opening-music']){
+                  const button=document.getElementById(id);
+                  button.textContent=p?'暂停音乐':'播放音乐';
+                  button.setAttribute('aria-pressed',String(p));
+                }
               }
 
               window.updateRotationSpeed=(v)=> { CONFIG.interaction.rotationSpeed = parseFloat(v); };
               bgmAudio.addEventListener('ended',()=>{isMusicPlaying=false;updatePlayBtnUI(false);});
+              function unlockOpeningMusic(event){
+                if(!event.isTrusted||!bgmAudio.paused||event.target.closest?.('#share-music,#opening-music,#play-btn,#music-url-controls'))return;
+                void startMusic();
+              }
+              document.addEventListener('click',unlockOpeningMusic,true);
+              document.addEventListener('keydown',unlockOpeningMusic,true);
+              bgmAudio.addEventListener('play',()=>{
+                document.removeEventListener('click',unlockOpeningMusic,true);
+                document.removeEventListener('keydown',unlockOpeningMusic,true);
+              },{once:true});
 
               window.setMode = function(mode) {
                   const wasTree=STATE.mode==='TREE',willBeTree=mode==='TREE';
@@ -7093,6 +7114,8 @@ void main() {
                   particleSystem.forEach(p=>p.update(dt,STATE.mode,STATE.focusTarget));
                   renderScene();
               }
+                void startMusic();
+                document.getElementById('opening-music').disabled=false;
                 init().catch(error=>{
                   console.error('Scene initialization failed:',error);
                   window.wishOpening.fail();

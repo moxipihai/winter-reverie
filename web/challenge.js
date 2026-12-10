@@ -17,12 +17,13 @@
   '<circle cx="83" cy="42" r="9" fill="#d8a887"/><path d="M75 43q7 7 17 0l-4 11-8-1Z" fill="#f1e4ca"/><path d="m73 38 8-13 13 2-5 12Z" fill="#bc5751"/><path d="m74 38 16 1" stroke="#f8eaca" stroke-width="3" stroke-linecap="round"/><circle cx="94" cy="27" r="2.6" fill="#fff0ca"/>'+
   '<path d="m113 80 4-3m-106 5 5-2m-23-15 13-2m-16 37 18-2" fill="none" stroke="#e5c882" stroke-width="1.3" stroke-linecap="round"/></g></g></svg>';
 
-  const layout=s=>{viewEpoch++;clearTimeout(deliveryTimer);body.innerHTML=s;dlg.scrollTop=0;body.querySelector('h2')?.focus({preventScroll:true})};
+  const layout=s=>{viewEpoch++;body.innerHTML=s;dlg.scrollTop=0;body.querySelector('h2')?.focus({preventScroll:true})};
   const escape=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const title=s=>'<h2 id="w-title" tabindex="-1">'+s+'</h2>';
   const button=(key,label,gold=false)=>'<button type="button" data-do="'+key+'"'+(gold?' class="w-gold"':'')+'>'+label+'</button>';
   const actions=(...b)=>'<div class="w-actions">'+b.join('')+'</div>';
-  let qs=[], choices=[], result=null, saved=null, busy=false, deliveryTimer=0, viewEpoch=0;
+  let qs=[], choices=[], result=null, saved=null, busy=false, viewEpoch=0;
+  let quizRequest, quizOpener, returnToQuizOpener=false;
   let id;
   try { id=localStorage.getItem('winter-star-ticket'); } catch {}
   if(!/^[a-f0-9]{32}$/.test(id||'')){
@@ -46,38 +47,51 @@
     layout('<article class="w-card"><div class="w-card-cover"><span class="w-card-star" aria-hidden="true">✦</span><span class="w-card-script" lang="en">Merry Christmas</span>'+
       '<p class="w-eyebrow">星河圣诞 · 雪夜来信</p></div><div class="w-card-paper">'+title('送你一小片冬夜')+
       '<p class="w-blessing">圣诞快乐！谢谢你来看看我做的这棵树。</p><p class="w-blessing">愿你这个冬天，冷了有人提醒你添衣，累了能睡个好觉，也总有些小事让你开心。</p>'+
-      '<p class="w-signed">送你这棵树的人</p></div></article>'+
-      (ready?'<div class="w-card-foot"><p class="w-muted">答 10 道关于我的题，看看你的星星能挂多高。不玩也可以，祝福已经送到了。</p>'+
-      actions(button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true))+err+'</div>':''));
+      '<p class="w-signed">送你这棵树的人</p></div></article>');
   }
-  function confirmChallenge(){
-    layout('<p class="w-eyebrow w-quiz-label">圣诞邮局 · 特快来信</p>'+title('你有多了解我？')+
-      '<p>一共 10 道二选一。每答对一题，星星就升高一层。答完才决定要不要公开昵称和成绩。</p>'+
-      actions(button('sleigh','确认答题',true),button('card','先不挑战'))+err);
-  }
-  function delivery(){
-    layout('<div class="w-mail">'+sleigh+'<p class="w-eyebrow">雪橇邮差</p>'+title('题目正在送来')+
-      '<p class="w-muted">圣诞老人正穿过雪夜，替我送来这封挑战信。</p>'+actions(button('skip','直接答题'))+'</div>');
-    deliveryTimer=setTimeout(()=>{if(dlg.open)question()},matchMedia('(prefers-reduced-motion: reduce)').matches?550:2450);
+  async function startQuiz(){
+    layout('<section class="w-quiz w-quiz-loading"><p class="w-eyebrow">猜猜我的心？</p>'+
+      title('正在取题…')+err+actions(button('start','重试',true))+'</section>');
+    const epoch=viewEpoch;
+    try {
+      quizRequest??=api('questions').finally(()=>{quizRequest=null});
+      const data=await quizRequest;
+      if(!dlg.open||viewEpoch!==epoch)return;
+      if(!data.ready||data.questions.length!==10)throw Error('题目还没有开放。');
+      qs=data.questions;choices=[];result=null;saved=null;question();
+    } catch (error) {
+      if(!dlg.open||viewEpoch!==epoch)return;
+      body.querySelector('h2').textContent='取题失败';
+      body.querySelector('.w-error').textContent=error.message;
+    }
   }
   function question(){
     const n=choices.length;
-    if(n===10){finish();return}
-    layout('<p class="w-eyebrow w-quiz-label">你有多了解我 · 第 '+(n+1)+' / 10 题</p>'+title('')+
-      '<div class="w-progress" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<span'+(i<=n?' data-lit':'')+'></span>').join('')+'</div><div class="w-options">'+qs[n].options.map((_,i)=>'<button type="button" data-do="answer" data-choice="'+i+'"><b>'+('AB'[i])+'</b><span></span></button>').join('')+'</div>'+
-      actions(n?button('back','上一题'):button('card','返回贺卡')));
-    body.querySelector('h2').textContent=qs[n].prompt;
-    body.querySelectorAll('.w-options span').forEach((s,i)=>s.textContent=qs[n].options[i]);
+    if(n===qs.length){finish();return}
+    const current=qs[n];
+    const progress=qs.map((_,i)=>'<span'+(i<n?' data-lit':i===n?' data-current':'')+'>✦</span>').join('');
+    const options=current.options.map((label,i)=>'<button type="button" data-do="answer" data-choice="'+i+'"><b>'+('AB'[i])+'</b><span>'+escape(label)+'</span></button>').join('');
+    layout('<section class="w-quiz"><div class="w-quiz-heading"><p class="w-eyebrow">猜猜我的心？</p>'+
+      '<p class="w-quiz-count">第 '+(n+1)+' / '+qs.length+' 题</p></div>'+
+      '<div class="w-progress" aria-hidden="true">'+progress+'</div>'+title(escape(current.prompt))+
+      '<div class="w-options">'+options+'</div>'+(n?actions(button('back','上一题')):'')+'</section>');
   }
   function finish(){
     layout('<p class="w-eyebrow">雪夜挑战 · 10 / 10</p>'+title('十题答完啦')+
       '<p class="w-muted">看看你的星星能挂到哪一层。查看结果不会公开成绩。</p>'+
-      actions(button('grade','查看结果',true),button('back','检查最后一题'))+err);
+      actions(button('grade','查看结果',true))+err);
   }
   function showResult(){
-    const review=result.review.map((r,i)=>'<li><strong>'+escape(qs[i].prompt)+'</strong><br>正确答案：'+escape(qs[i].options[r.correct])+'。'+escape(r.note)+'</li>').join('');
-    layout('<p class="w-eyebrow">挑战成绩</p>'+title('你的这颗星')+
-      '<div class="w-result-scene"><div class="w-tree w-result-tree">'+tree+'<span class="w-result-pin" style="top:'+(86-result.score*7)+'%" aria-hidden="true">✦</span></div><div><p class="w-score">'+result.score+' <small>/ 10 题答对</small></p><p class="w-muted">你这颗星在 '+result.score+' 分层'+(saved?'。':'，目前只有你能看到。')+'</p></div></div>'+
+    const review=result.review.map((r,i)=>{
+      const answer=Array.isArray(r.correct)?'两个选项都对':'正确答案：'+qs[i].options[r.correct];
+      return '<li><strong>'+escape(qs[i].prompt)+'</strong><br>'+escape(answer)+'。'+escape(r.note)+'</li>';
+    }).join('');
+    const {score}=result;
+    const position=(86-score*7)+'%';
+    layout(title('你的这颗星')+
+      '<figure class="w-result-scene"><div class="w-tree w-result-tree" aria-hidden="true">'+tree+
+      '<div class="w-result-layer" style="top:'+position+'"><span class="w-result-pin">✦</span><span class="w-result-score-tag">'+score+' 分</span></div></div>'+
+      '<figcaption><p class="w-score">'+score+' <small>/ 10 题答对</small></p><p class="w-muted">你的星星挂在成绩树的 '+score+' 分层。</p></figcaption></figure>'+
       (saved?'<p class="w-muted">已挂在好友成绩树的 '+saved.score+' 分层。</p>':
       '<form id="w-pin"><label for="w-name">你的昵称</label><input id="w-name" name="nickname" required maxlength="18" placeholder="例如：雪夜来客" aria-describedby="w-consent"><p class="w-muted" id="w-consent">点击挂星后，昵称和最高分会对所有访客可见。请勿填写真实姓名或联系方式。</p><button class="w-gold" type="submit">把星星挂上树</button></form>')+
       actions(button('board',saved?'去看我的星星':'只看成绩树'),button('start','再玩一次'),button('card','返回贺卡'))+err+'<details><summary>查看十题答案</summary><ol>'+review+'</ol></details>');
@@ -142,17 +156,8 @@
     const b=e.target.closest('[data-do]');if(!b||busy)return;
     const act=b.dataset.do;
     if(act==='card')card();
-    if(act==='resume')question();
     if(act==='back'){choices.pop();question()}
-    if(act==='start'&&ready)confirmChallenge();
-    if(act==='sleigh'&&ready)run(async()=>{
-      const epoch=viewEpoch;
-      const data=await api('questions');
-      if(!data.ready||data.questions.length!==10)throw Error('题目还没有开放。');
-      if(!dlg.open||viewEpoch!==epoch)return;
-      qs=data.questions;choices=[];result=null;saved=null;delivery();
-    });
-    if(act==='skip')question();
+    if(act==='start'&&ready)void startQuiz();
     if(act==='answer'){choices.push(Number(b.dataset.choice));question()}
     if(act==='grade')run(async()=>{result=await api('grade',{choices});showResult()});
     if(act==='result')showResult();
@@ -184,8 +189,31 @@
   window.addEventListener('winter:opening-complete',()=>sendGreeting());
   window.addEventListener('winter:scene-unavailable',()=>sendGreeting(true));
   if(document.body.classList.contains('winter-scene-failed'))sendGreeting(true);
+  if(ready){
+    quizOpener=document.createElement('button');
+    quizOpener.type='button';
+    quizOpener.id='winter-quiz-open';
+    quizOpener.className='elegant-btn glass-panel';
+    quizOpener.textContent='猜猜我的心？';
+    quizOpener.setAttribute('aria-haspopup','dialog');
+    quizOpener.setAttribute('aria-controls',dlg.id);
+    const controls=document.getElementById('top-right-controls');
+    controls.insertBefore(quizOpener,document.getElementById('toggle-ui-btn'));
+    quizOpener.addEventListener('click',()=>{
+      returnToQuizOpener=true;
+      dlg.showModal();
+      if(result)showResult();
+      else if(qs.length===10)question();
+      else void startQuiz();
+    });
+  }
   dlg.querySelector('.w-x').onclick=()=>dlg.close();
   dlg.addEventListener('cancel',e=>e.stopPropagation());
-  dlg.addEventListener('close',()=>{clearTimeout(deliveryTimer);viewEpoch++;document.querySelector('#canvas-container canvas')?.focus({preventScroll:true})});
+  dlg.addEventListener('close',()=>{
+    viewEpoch++;
+    const target=returnToQuizOpener?quizOpener:document.querySelector('#canvas-container canvas');
+    returnToQuizOpener=false;
+    target?.focus({preventScroll:true});
+  });
 })();
 

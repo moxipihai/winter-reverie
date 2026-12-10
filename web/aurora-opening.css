@@ -6,7 +6,8 @@
   font-display: swap;
 }
 
-#opening-skip {
+#opening-skip,
+#opening-music {
   position: fixed;
   z-index: 122;
   top: max(14px, env(safe-area-inset-top));
@@ -21,7 +22,11 @@
   cursor: pointer;
 }
 
-#opening-skip:focus-visible { outline: 2px solid #c7e8ff; outline-offset: 3px; }
+#opening-music { right: calc(max(14px, env(safe-area-inset-right, 0px)) + 101px); }
+body.scene-loading:not(.opening-active) #opening-music { right: max(14px, env(safe-area-inset-right, 0px)); }
+body:not(.scene-loading):not(.opening-active) #opening-music { display: none; }
+#opening-skip:focus-visible,
+#opening-music:focus-visible { outline: 2px solid #c7e8ff; outline-offset: 3px; }
 
 body.opening-active #ui-layer,
 body.opening-active #touch-tip,
@@ -35,9 +40,9 @@ body.opening-handoff #title-container { animation: opening-greeting .95s ease-ou
 }
 
 #title-container.aurora-lettering {
-  top: auto;
-  bottom: max(5%, calc(env(safe-area-inset-bottom) + 14px));
-  left: 50%;
+  top: max(12.5%, calc(env(safe-area-inset-top, 0px) + var(--mobile-controls-height, 44px) + 32px));
+  left: max(clamp(10px, 2.4vw, 40px), calc(env(safe-area-inset-left, 0px) + 10px));
+  transform: none;
   display: flex;
   align-items: baseline;
   gap: clamp(8px, 1.45vw, 20px);
