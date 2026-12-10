@@ -769,7 +769,11 @@
         },
         fail(){
           const caption=document.getElementById('share-loading-text');
+          document.body.classList.add('winter-scene-failed');
+          document.body.classList.remove('opening-active','opening-handoff');
+          document.getElementById('opening-skip').hidden=true;
           if(caption)caption.textContent='这个浏览器暂时无法显示 3D，试试用系统浏览器打开。';
+          window.dispatchEvent(new Event('winter:scene-unavailable'));
         }
       };
     </script>
@@ -5049,13 +5053,13 @@ void main() {
                   const restoreFocus=document.activeElement===openingSkip;
                   openingSkip.hidden=true;
                   document.body.classList.remove('opening-active','opening-handoff');
-                  if(restoreFocus) (openingShot.returnFocus||document.getElementById('winter-letter-open')||renderer.domElement).focus({preventScroll:true});
+                  if(restoreFocus) (openingShot.returnFocus||renderer.domElement).focus({preventScroll:true});
                   openingShot.returnFocus=null;
-                  if(!openingShot.replay)showTouchTip();
+                  if(!openingShot.replay){showTouchTip();window.dispatchEvent(new Event('winter:opening-complete'));}
                 }
                 function updateOpeningShot(dt) {
                   if(!openingShot.active)return;
-                  openingShot.age+=Math.min(dt,openingShot.age<openingShot.duration*flightStart?.12:.2);
+                  openingShot.age+=Math.min(dt,openingShot.age<openingShot.duration*flightStart?.28:.65);
                   const t=Math.min(1,openingShot.age/openingShot.duration);
                   const climb=THREE.MathUtils.clamp((t-flightStart)/(flightEnd-flightStart),0,1);
                   const head=.43*climb+.57*THREE.MathUtils.smoothstep(climb,0,1);
@@ -5112,10 +5116,10 @@ void main() {
                   return true;
                 }
                 function scheduleTreeOpening() {
-                  const letter=document.getElementById('winter-letter');
-                  const showOpening=()=>{if(!startTreeOpening())showTouchTip();};
-                  if(letter?.open)letter.addEventListener('close',showOpening,{once:true});
-                  else showOpening();
+                  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !startTreeOpening()){
+                    showTouchTip();
+                    window.dispatchEvent(new Event('winter:opening-complete'));
+                  }
                 }
                 openingSkip.addEventListener('click',finishTreeOpening);
                 window.replayTreeBuild=()=>{

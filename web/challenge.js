@@ -1,8 +1,7 @@
 
 (() => {
   const ready=/*QUIZ_READY*/false;
-  const dlg=document.getElementById('winter-letter'), body=document.getElementById('winter-letter-content'), opener=document.getElementById('winter-letter-open');
-  const stamp='<svg class="w-postmark" viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="48" r="39" fill="#17374a" stroke="currentColor" stroke-opacity=".55"/><circle cx="60" cy="48" r="34" fill="none" stroke="currentColor" stroke-opacity=".42" stroke-dasharray="1 4"/><path fill="#31675c" d="m60 23-14 19h6L39 57h11L33 73h54L70 57h11L68 42h6Z"/><path stroke="currentColor" stroke-width="1.2" fill="none" d="M49 47q10 7 21 6M42 62q15 11 33 5"/><path fill="currentColor" d="m60 13 2 5 6 1-5 3 1 6-4-3-4 3 1-6-5-3 6-1Z"/><g fill="#fce7b2"><circle cx="41" cy="38" r="1.4"/><circle cx="79" cy="37" r="1.2"/><circle cx="32" cy="54" r="1"/><circle cx="88" cy="51" r="1.5"/></g></svg>';
+  const dlg=document.getElementById('winter-letter'), body=document.getElementById('winter-letter-content'), courier=document.getElementById('winter-courier');
   const tree='<svg viewBox="0 0 330 382" aria-hidden="true"><defs><linearGradient id="w-fir" x2=".74" y2="1"><stop stop-color="#3b7664"/><stop offset="1" stop-color="#1b3949"/></linearGradient><pattern id="w-snow" width="49" height="61" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="1" fill="#d9e7f4"/><circle cx="34" cy="41" r="1.6" fill="#f7daa0"/><circle cx="17" cy="54" r=".7" fill="#d9e7f4"/></pattern></defs><rect width="330" height="382" fill="url(#w-snow)" opacity=".42"/><ellipse cx="165" cy="355" rx="141" ry="10" fill="#8fb8c8" opacity=".19"/><rect x="153" y="311" width="24" height="39" rx="5" fill="#8b644d"/><path fill="url(#w-fir)" stroke="#749e8c" stroke-opacity=".6" d="M165 40 99 136l25-3-57 70 34-6-59 63 45-9-70 77c30 14 69 12 99 1 28 13 68 13 98 0 34 11 68 13 99-1l-70-77 45 9-59-63 34 6-57-70 25 3Z"/><path fill="none" stroke="#e8c882" stroke-opacity=".86" stroke-width="1.5" d="M138 102q29 31 58 17m-89 42q68 40 115 10M79 221q77 48 171 16M52 286q108 48 226 12"/><path fill="#ffe0a0" d="m165 13 4 12 13 1-10 8 3 12-10-7-10 7 3-12-10-8 13-1Z"/></svg>';
 
   const sleigh='<svg class="w-delivery-art" viewBox="0 0 570 196" role="img" aria-label="圣诞老人乘着雪橇，三只驯鹿从雪夜飞过">'+
@@ -44,9 +43,12 @@
   }
   const err='<p class="w-error" role="status"></p>';
   function card(){
-    layout('<article class="w-card">'+stamp+'<p class="w-eyebrow">WINTER REVERIE · 雪夜来信</p>'+title('送你一小片冬夜')+
-      '<p class="w-blessing">圣诞快乐！谢谢你来看看我做的这棵树。<br>愿你这个冬天，冷了有人提醒你添衣，<br>累了能睡个好觉，也总有些小事让你开心。</p><p class="w-signed">送你这棵树的人</p><div class="w-rule"></div><p class="w-muted">'+(ready?'想玩的话，留下来答 10 道关于我的题。答对得越多，星星挂得越高。不玩也可以，祝福已经送到了。':'「你有多了解我」挑战还没开放。可以先收下这张贺卡，看看圣诞树。')+'</p>'+
-      actions(ready?button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true):'<button type="button" disabled>挑战未开放</button>',button('board','看好友成绩树'),button('close','回去看圣诞树'))+err+'</article>');
+    layout('<article class="w-card"><div class="w-card-cover"><span class="w-card-star" aria-hidden="true">✦</span><span class="w-card-script" lang="en">Merry Christmas</span>'+
+      '<p class="w-eyebrow">星河圣诞 · 雪夜来信</p></div><div class="w-card-paper">'+title('送你一小片冬夜')+
+      '<p class="w-blessing">圣诞快乐！谢谢你来看看我做的这棵树。</p><p class="w-blessing">愿你这个冬天，冷了有人提醒你添衣，累了能睡个好觉，也总有些小事让你开心。</p>'+
+      '<p class="w-signed">送你这棵树的人</p></div></article><div class="w-card-foot">'+
+      (ready?'<p class="w-muted">答 10 道关于我的题，看看你的星星能挂多高。不玩也可以，祝福已经送到了。</p>':'')+
+      actions(button('close','回去看圣诞树',!ready),ready?button(choices.length&&!result?'resume':'start',choices.length&&!result?'继续挑战':'参加挑战',true):'',button('board','看好友成绩树'))+err+'</div>');
   }
   function confirmChallenge(){
     layout('<p class="w-eyebrow w-quiz-label">圣诞邮局 · 特快来信</p>'+title('你有多了解我？')+
@@ -157,9 +159,34 @@
     if(act==='result')showResult();
     if(act==='board')run(()=>board());
   });
-  opener.onclick=()=>{card();dlg.showModal();body.querySelector('h2').focus()};
+  let greeted=false, arrivalTimer=0;
+  function revealLetter(){
+    clearTimeout(arrivalTimer);
+    courier.hidden=true;courier.replaceChildren();
+    document.body.classList.remove('winter-courier-active');
+    if(dlg.open)return;
+    card();dlg.showModal();body.querySelector('h2').focus({preventScroll:true});
+  }
+  function sendGreeting(skipMotion=false){
+    if(greeted)return;greeted=true;
+    if(skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches){revealLetter();return;}
+    const motion=sleigh.slice(sleigh.indexOf('<defs>'),sleigh.indexOf('</defs>')+7).replaceAll('w-deer','w-courier-deer')+
+      sleigh.slice(sleigh.indexOf('<g class="w-flight">'),-6).replaceAll('w-deer','w-courier-deer').replace('w-flight','w-courier-team');
+    courier.innerHTML='<div class="w-convoy"><div class="w-courier-envelope"><span>✦</span></div>'+
+      '<svg class="w-courier-sleigh" viewBox="40 50 437 127">'+motion+'</svg>'+
+      '<svg class="w-courier-tether" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M1 8 Q52 27 99 3"/></svg></div>';
+    courier.querySelector('.w-courier-envelope').addEventListener('animationend',e=>{
+      if(e.animationName==='w-envelope-open')revealLetter();
+    });
+    document.body.classList.add('winter-courier-active');
+    courier.hidden=false;
+    arrivalTimer=setTimeout(revealLetter,3450);
+  }
+  window.addEventListener('winter:opening-complete',()=>sendGreeting());
+  window.addEventListener('winter:scene-unavailable',()=>sendGreeting(true));
+  if(document.body.classList.contains('winter-scene-failed'))sendGreeting(true);
   dlg.querySelector('.w-x').onclick=()=>dlg.close();
   dlg.addEventListener('cancel',e=>e.stopPropagation());
-  dlg.addEventListener('close',()=>{clearTimeout(deliveryTimer);viewEpoch++;opener.focus()});
+  dlg.addEventListener('close',()=>{clearTimeout(deliveryTimer);viewEpoch++;document.querySelector('#canvas-container canvas')?.focus({preventScroll:true})});
 })();
 

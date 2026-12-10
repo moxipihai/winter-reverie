@@ -25,8 +25,6 @@
 
 body.opening-active #ui-layer,
 body.opening-active #touch-tip,
-body.scene-loading #winter-letter-open,
-body.opening-active #winter-letter-open,
 body.opening-active:not(.opening-handoff) #title-container { visibility: hidden; }
 
 body.opening-handoff #title-container { animation: opening-greeting .95s ease-out both; }
@@ -52,9 +50,4 @@ body.opening-handoff #title-container { animation: opening-greeting .95s ease-ou
   font-weight: 400;
   line-height: 1.05;
   text-shadow: 0 0 20px #91d0ff69, 0 2px 14px #020716;
-}
-
-/* Leave room for the greeting-card button below the scene title. */
-body:has(#winter-letter-open) #title-container.aurora-lettering {
-  bottom: max(106px, calc(env(safe-area-inset-bottom) + 96px));
 }

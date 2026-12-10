@@ -22,7 +22,7 @@ test('draft questions are not public and submissions are blocked',async()=>{
 });
 test('public experience, original scene, and valid client scripts',async()=>{
  const html=await (await send('/')).text();
- assert.match(html,/拆开圣诞贺卡/);assert.match(html,/canvas-container/);assert.match(html,/播放音乐/);assert.doesNotMatch(html,/getUserMedia|MediaPipe/i);
+ assert.doesNotMatch(html,/拆开圣诞贺卡|winter-letter-open/);assert.match(html,/winter:opening-complete/);assert.match(html,/id="winter-courier"/);assert.match(html,/canvas-container/);assert.match(html,/播放音乐/);assert.doesNotMatch(html,/getUserMedia|MediaPipe/i);
  const checks=mkdtempSync(join(tmpdir(),'winter-check-'));
  for(const [n,m] of [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].entries()){
    const path=join(checks,n+'.mjs');writeFileSync(path,m[1]);execFileSync(process.execPath,['--check',path]);
