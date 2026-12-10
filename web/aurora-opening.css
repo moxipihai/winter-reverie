@@ -1,0 +1,60 @@
+@font-face {
+  font-family: 'Pinyon Script';
+  src: url('./fonts/pinyon-script.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+#opening-skip {
+  position: fixed;
+  z-index: 122;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #c6e0fb4d;
+  border-radius: 999px;
+  background: #0b152ac9;
+  color: #e5f1fb;
+  font: 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#opening-skip:focus-visible { outline: 2px solid #c7e8ff; outline-offset: 3px; }
+
+body.opening-active #ui-layer,
+body.opening-active #touch-tip,
+body.scene-loading #winter-letter-open,
+body.opening-active #winter-letter-open,
+body.opening-active:not(.opening-handoff) #title-container { visibility: hidden; }
+
+body.opening-handoff #title-container { animation: opening-greeting .95s ease-out both; }
+
+@keyframes opening-greeting {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+#title-container.aurora-lettering {
+  top: auto;
+  bottom: max(5%, calc(env(safe-area-inset-bottom) + 14px));
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  gap: clamp(8px, 1.45vw, 20px);
+}
+
+#title-container.aurora-lettering .title-line {
+  color: #eff8ff;
+  font-family: 'Pinyon Script', 'Snell Roundhand', cursive;
+  font-size: clamp(31px, min(9vw, 9.4vh), 65px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 0 0 20px #91d0ff69, 0 2px 14px #020716;
+}
+
+/* Leave room for the greeting-card button below the scene title. */
+body:has(#winter-letter-open) #title-container.aurora-lettering {
+  bottom: max(106px, calc(env(safe-area-inset-bottom) + 96px));
+}
