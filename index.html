@@ -753,6 +753,7 @@
     <link rel="stylesheet" href="./web/aurora-opening.css" />
   </head>
   <body class="scene-loading">
+    <audio id="opening-audio" src="./圣诞星.mp3" autoplay loop preload="auto"></audio>
 
     <div id="share-loading" role="status">
       <svg viewBox="0 0 180 190" aria-hidden="true"><path fill="#194c42" d="M90 25 39 92h26L27 135h30l-41 38h148l-41-38h30l-38-43h26Z"/><path fill="#ffe2a1" d="m90 7 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z"/><path fill="none" stroke="#dfaf65" stroke-width="3" stroke-linecap="round" d="M65 76q38 8 58 23M50 112q37 17 85 18M38 146q45 17 106 13"/><g fill="#f9d88b"><circle cx="75" cy="84" r="3"/><circle cx="103" cy="93" r="3"/><circle cx="59" cy="116" r="3"/><circle cx="106" cy="126" r="3"/><circle cx="79" cy="151" r="3"/><circle cx="129" cy="155" r="3"/></g></svg>
@@ -762,6 +763,7 @@
     <button id="opening-skip" type="button" hidden>跳过开场</button>
     <p id="touch-tip">轻触切换星河 · 拖动旋转</p>
     <script>
+      document.getElementById('opening-audio').volume=.65;
       window.wishOpening={
         progress:0, report(value){this.progress=value;},
         done(){
@@ -4806,7 +4808,9 @@ void main() {
               function clearPhotosDB(){if(db)db.transaction('photos',"readwrite").objectStore('photos').clear();}
               function saveMusicToDB(b){if(!db)return;const t=db.transaction('music',"readwrite");t.objectStore('music').put({id:'bgm',data:b});}
 
-              let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), caneTexture, bgmAudio=new Audio(); bgmAudio.preload="none";bgmAudio.loop=true;bgmAudio.volume=0.65; let isMusicPlaying=false,musicObjectURL=null,musicSourceIsUrl=false;
+              let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), caneTexture;
+              const bgmAudio=document.getElementById('opening-audio');
+              let isMusicPlaying=false,musicObjectURL=null,musicSourceIsUrl=false;
 
               function setMusicSource(blob){
                 if(musicObjectURL)URL.revokeObjectURL(musicObjectURL);
@@ -5347,7 +5351,6 @@ void main() {
 
 
               function startMusic(){
-                if(!bgmAudio.getAttribute('src'))bgmAudio.src='./圣诞星.mp3';
                 return bgmAudio.play().then(()=>{isMusicPlaying=true;updatePlayBtnUI(true);setMusicStatus('正在播放背景音乐。');return true;})
                   .catch(error=>{
                     if(error.name==='AbortError')return false;
@@ -5381,12 +5384,14 @@ void main() {
                 if(!event.isTrusted||!bgmAudio.paused||event.target.closest?.('#share-music,#opening-music,#play-btn,#music-url-controls'))return;
                 void startMusic();
               }
-              document.addEventListener('click',unlockOpeningMusic,true);
-              document.addEventListener('keydown',unlockOpeningMusic,true);
-              bgmAudio.addEventListener('play',()=>{
-                document.removeEventListener('click',unlockOpeningMusic,true);
-                document.removeEventListener('keydown',unlockOpeningMusic,true);
-              },{once:true});
+              if(bgmAudio.paused){
+                document.addEventListener('click',unlockOpeningMusic,true);
+                document.addEventListener('keydown',unlockOpeningMusic,true);
+                bgmAudio.addEventListener('play',()=>{
+                  document.removeEventListener('click',unlockOpeningMusic,true);
+                  document.removeEventListener('keydown',unlockOpeningMusic,true);
+                },{once:true});
+              }
 
               window.setMode = function(mode) {
                   const wasTree=STATE.mode==='TREE',willBeTree=mode==='TREE';
@@ -7114,8 +7119,8 @@ void main() {
                   particleSystem.forEach(p=>p.update(dt,STATE.mode,STATE.focusTarget));
                   renderScene();
               }
-                void startMusic();
                 document.getElementById('opening-music').disabled=false;
+                void startMusic();
                 init().catch(error=>{
                   console.error('Scene initialization failed:',error);
                   window.wishOpening.fail();
