@@ -759,11 +759,51 @@
       <svg viewBox="0 0 180 190" aria-hidden="true"><path fill="#194c42" d="M90 25 39 92h26L27 135h30l-41 38h148l-41-38h30l-38-43h26Z"/><path fill="#ffe2a1" d="m90 7 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z"/><path fill="none" stroke="#dfaf65" stroke-width="3" stroke-linecap="round" d="M65 76q38 8 58 23M50 112q37 17 85 18M38 146q45 17 106 13"/><g fill="#f9d88b"><circle cx="75" cy="84" r="3"/><circle cx="103" cy="93" r="3"/><circle cx="59" cy="116" r="3"/><circle cx="106" cy="126" r="3"/><circle cx="79" cy="151" r="3"/><circle cx="129" cy="155" r="3"/></g></svg>
       <strong>悠悠鹿鸣&nbsp;&nbsp;顺遂平安</strong><span id="share-loading-text">正在点亮圣诞树…</span>
     </div>
-    <button id="opening-music" type="button" aria-pressed="false" disabled onclick="toggleMusicPlay()">播放音乐</button>
+    <button id="opening-music" type="button" aria-pressed="false" onclick="winterBgm.toggle()">播放音乐</button>
     <button id="opening-skip" type="button" hidden>跳过开场</button>
     <p id="touch-tip">轻触切换星河 · 拖动旋转</p>
     <script>
-      document.getElementById('opening-audio').volume=.65;
+      // Arm playback before the 3D code, so even a tap on the loading screen works.
+      window.winterBgm=(()=>{
+        const audio=document.getElementById('opening-audio');
+        audio.volume=.65;
+        let firstVisit=true;
+        const gestures=['pointerup','touchend','click','keydown'];
+        function sync(){
+          const playing=!audio.paused&&!audio.ended;
+          for(const id of ['opening-music','share-music','play-btn']){
+            const button=document.getElementById(id);
+            if(!button)continue;
+            if(id==='play-btn')button.textContent=playing?'⏸':'⏯';
+            else button.textContent=playing?'暂停音乐':'播放音乐';
+            button.setAttribute('aria-pressed',String(playing));
+          }
+        }
+        function disarm(){
+          firstVisit=false;
+          audio.autoplay=false;
+          for(const type of gestures)document.removeEventListener(type,unlock,true);
+        }
+        function play(){
+          // Call play inside the trusted event, not after a promise or after scene load.
+          return audio.play().then(()=>{disarm();sync();return true;},()=>{sync();return false;});
+        }
+        function unlock(e){
+          if(!firstVisit||!e.isTrusted||!audio.paused||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+          if(e.target.closest?.('#opening-music,#share-music,#play-btn,#music-url-controls,input,textarea,select,[contenteditable]'))return;
+          void play();
+        }
+        function toggle(){
+          disarm();
+          if(audio.paused)return play();
+          audio.pause();sync();return Promise.resolve(false);
+        }
+        for(const type of gestures)document.addEventListener(type,unlock,{capture:true,passive:true});
+        audio.addEventListener('playing',()=>{disarm();sync();});
+        for(const type of ['play','pause','ended','error'])audio.addEventListener(type,sync);
+        void play();
+        return {sync,toggle,disarm};
+      })();
       window.wishOpening={
         progress:0, report(value){this.progress=value;},
         done(){
@@ -5364,9 +5404,9 @@ void main() {
               window.loadMusicFromUrl=async()=>{
                 const input=document.getElementById('music-url');let url;
                 try{url=normalizeMusicUrl(input.value);}catch(error){setMusicStatus(error.message,'error');return;}
-                bgmAudio.pause();setMusicUrl(url);await startMusic();
+                window.winterBgm.disarm();bgmAudio.pause();setMusicUrl(url);await startMusic();
               };
-              window.toggleMusicPlay=()=>{if(!bgmAudio.paused){bgmAudio.pause();isMusicPlaying=false;updatePlayBtnUI(false);setMusicStatus('背景音乐已暂停。');}else void startMusic();};
+              window.toggleMusicPlay=async()=>{isMusicPlaying=await window.winterBgm.toggle();updatePlayBtnUI(isMusicPlaying);setMusicStatus(isMusicPlaying?'正在播放背景音乐。':bgmAudio.error?'暂时无法播放，可以再试一次。':'背景音乐已暂停。');};
               window.replayMusic=()=>{if(bgmAudio.getAttribute('src'))bgmAudio.currentTime=0;void startMusic();};
               window.updateVolume=v=>{bgmAudio.volume=v/100;};
               function updatePlayBtnUI(p){
@@ -5380,18 +5420,6 @@ void main() {
 
               window.updateRotationSpeed=(v)=> { CONFIG.interaction.rotationSpeed = parseFloat(v); };
               bgmAudio.addEventListener('ended',()=>{isMusicPlaying=false;updatePlayBtnUI(false);});
-              function unlockOpeningMusic(event){
-                if(!event.isTrusted||!bgmAudio.paused||event.target.closest?.('#share-music,#opening-music,#play-btn,#music-url-controls'))return;
-                void startMusic();
-              }
-              if(bgmAudio.paused){
-                document.addEventListener('click',unlockOpeningMusic,true);
-                document.addEventListener('keydown',unlockOpeningMusic,true);
-                bgmAudio.addEventListener('play',()=>{
-                  document.removeEventListener('click',unlockOpeningMusic,true);
-                  document.removeEventListener('keydown',unlockOpeningMusic,true);
-                },{once:true});
-              }
 
               window.setMode = function(mode) {
                   const wasTree=STATE.mode==='TREE',willBeTree=mode==='TREE';
@@ -7023,7 +7051,7 @@ void main() {
                   }
                   window.addEventListener('resize',resizeView);resizeView();
                   document.getElementById('file-input').addEventListener('change',e=>{Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{const i=new Image();i.src=ev.target.result;i.onload=()=>{const id=savePhotoToDB(ev.target.result);createPhotoTexture(ev.target.result,id)}};r.readAsDataURL(f)})});
-                  document.getElementById('music-input').addEventListener('change',e=>{const f=e.target.files[0];if(f){try{localStorage.removeItem('v16_music_url');}catch{setMusicStatus('本地文件可以播放，但浏览器未允许清除已保存的网络音源。');}bgmAudio.pause();setMusicSource(f);void startMusic();}});
+                  document.getElementById('music-input').addEventListener('change',e=>{const f=e.target.files[0];if(f){try{localStorage.removeItem('v16_music_url');}catch{setMusicStatus('本地文件可以播放，但浏览器未允许清除已保存的网络音源。');}window.winterBgm.disarm();bgmAudio.pause();setMusicSource(f);void startMusic();}});
                   document.getElementById('music-url').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void window.loadMusicFromUrl();}});
 
                   // 键盘交互
@@ -7119,8 +7147,7 @@ void main() {
                   particleSystem.forEach(p=>p.update(dt,STATE.mode,STATE.focusTarget));
                   renderScene();
               }
-                document.getElementById('opening-music').disabled=false;
-                void startMusic();
+                window.winterBgm.sync();
                 init().catch(error=>{
                   console.error('Scene initialization failed:',error);
                   window.wishOpening.fail();
